@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DHT11 Realtime Monitor</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #78a2f5;
+      color: #e6edf3;
+      text-align: center;
+      padding: 40px;
+    }
+    h1 {
+      color: #274567;
+    }
+    .card {
+      background: #161b22;
+      border-radius: 15px;
+      padding: 20px;
+      width: 280px;
+      margin: 20px auto;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+    }
+    .value {
+      font-size: 2em;
+      font-weight: bold;
+      color: #79c0ff;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌡️ DHT11 Realtime Monitor</h1>
+  <div class="card">
+    <i class="fa-duotone fa-solid fa-temperature-three-quarters"></i>
+    <h2>Temperature</h2>
+    <p id="temperature" class="value">-- °C</p>
+  </div>
+  <div class="card">
+    <h2>Humidity</h2>
+    <p id="humidity" class="value">-- %</p>
+  </div>
+
+  <!-- ✅ Firebase SDK v10+ (MUST be before your code) -->
+  <script type="module">
+    // Import Firebase SDKs
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-database.js";
+
+    // ✅ Replace with your Firebase project config
+    const firebaseConfig = {
+      apiKey: "AIzaSyCDLSNOMWCYEbasLkn6xRXhUIkJ5bWCRTo",
+      authDomain: "esp32-30e3b.firebaseapp.com",
+      databaseURL: "https://esp32-30e3b-default-rtdb.firebaseio.com",
+      projectId: "esp32-30e3b",
+      storageBucket: "esp32-30e3b.firebasestorage.app",
+      messagingSenderId: "995599657493",
+      appId: "1:995599657493:web:67f4e12294b04041767c1c",
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    console.log("✅ Firebase initialized.");
+
+    // References to your data paths
+    const tempRef = ref(db, "Sensor/Temperature");
+    const humRef = ref(db, "Sensor/Humidity");
+
+    // Listen for real-time updates
+    onValue(tempRef, (snapshot) => {
+      const temp = snapshot.val();
+      document.getElementById("temperature").innerText = temp + " °C";
+      console.log("Temperature:", temp);
+    });
+
+    onValue(humRef, (snapshot) => {
+      const hum = snapshot.val();
+      document.getElementById("humidity").innerText = hum + " %";
+      console.log("Humidity:", hum);
+    });
+  </script>
+</body>
+</html>
